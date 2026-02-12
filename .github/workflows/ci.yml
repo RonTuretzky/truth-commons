@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contracts:
+    name: Smart Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Forge test
+        working-directory: contracts
+        run: forge test -vvv
+
+      - name: Forge build
+        working-directory: contracts
+        run: forge build
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+        env:
+          NEXT_PUBLIC_TRUTH_REGISTRY_ADDRESS: "0x9de55C3272D60724A7EC44Ff6922baC81da67041"
+          NEXT_PUBLIC_VERIFIER_REGISTRY_ADDRESS: "0xdBFB5B0a34e40FE51D9315692D5E6FF0e73CfB25"
+          NEXT_PUBLIC_WHISTLEBLOWER_VAULT_ADDRESS: "0xbF7AF94B1863aD65449BFDc8BD934FbDeee3c125"
+          NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: "placeholder"
+          NEXT_PUBLIC_CHAIN_ID: "11155111"
